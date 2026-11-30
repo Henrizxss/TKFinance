@@ -1,26 +1,64 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f7f7fb;
+  --foreground: #17162a;
+  --surface: #ffffff;
+  --surface-strong: #f0eff8;
+  --primary: #7779d4;
+  --accent: #b29adf;
+  --danger: #e64670;
+  --positive: #3cbf92;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-primary: var(--primary);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --color-positive: var(--positive);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+.dark {
+  --background: #090b1d;
+  --foreground: #f7f7ff;
+  --surface: rgba(20, 23, 54, 0.78);
+  --surface-strong: #171a3d;
+  --primary: #9b9df5;
+  --accent: #c2abe8;
+  --danger: #ff557d;
+  --positive: #55dab0;
 }
 
 body {
-  background: var(--background);
+  background:
+    radial-gradient(circle at 82% 12%, rgba(124, 120, 210, 0.16), transparent 26rem),
+    radial-gradient(circle at 8% 88%, rgba(255, 77, 136, 0.08), transparent 22rem),
+    var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::selection {
+  background: rgba(155, 157, 245, 0.32);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

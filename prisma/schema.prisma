@@ -1,0 +1,362 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AccountType {
+  CHECKING
+  SAVINGS
+  WALLET
+  CASH
+  DIGITAL
+  INVESTMENT
+  OTHER
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+  TRANSFER
+}
+
+enum TransactionStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+enum RecurrenceFrequency {
+  WEEKLY
+  MONTHLY
+  YEARLY
+}
+
+enum GoalStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum NotificationType {
+  DUE_ACCOUNT
+  DUE_INVOICE
+  BUDGET_LIMIT
+  GOAL_REACHED
+  RECURRENCE
+  MONTHLY_SUMMARY
+}
+
+model User {
+  id             String               @id @default(cuid())
+  name           String
+  email          String               @unique
+  passwordHash   String
+  image          String?
+  theme          String               @default("dark")
+  locale         String               @default("pt-BR")
+  timezone       String               @default("America/Sao_Paulo")
+  onboardingDone Boolean              @default(false)
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  accounts       Account[]
+  transactions   Transaction[]
+  categories     Category[]
+  tags           Tag[]
+  creditCards    CreditCard[]
+  invoices       Invoice[]
+  purchases      CreditCardPurchase[]
+  budgets        Budget[]
+  goals          FinancialGoal[]
+  recurrences    Recurrence[]
+  notifications  Notification[]
+  attachments    Attachment[]
+}
+
+model Account {
+  id           String        @id @default(cuid())
+  userId       String
+  name         String
+  type         AccountType
+  initialCents BigInt        @default(0)
+  icon         String?
+  color        String        @default("#7c8cff")
+  isArchived   Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[] @relation("TransactionAccount")
+  transfersIn  Transaction[] @relation("TransferDestination")
+
+  @@index([userId])
+}
+
+model Category {
+  id               String           @id @default(cuid())
+  userId           String
+  name             String
+  icon             String?
+  color            String           @default("#7c8cff")
+  type             TransactionType
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  user             User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subcategories    Subcategory[]
+  transactions     Transaction[]
+  budgetCategories BudgetCategory[]
+
+  @@unique([userId, name, type])
+  @@index([userId])
+}
+
+model Subcategory {
+  id         String   @id @default(cuid())
+  categoryId String
+  name       String
+  createdAt  DateTime @default(now())
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([categoryId, name])
+}
+
+model Tag {
+  id           String           @id @default(cuid())
+  userId       String
+  name         String
+  color        String           @default("#b6a1ff")
+  createdAt    DateTime         @default(now())
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions TransactionTag[]
+
+  @@unique([userId, name])
+  @@index([userId])
+}
+
+model Transaction {
+  id              String              @id @default(cuid())
+  userId          String
+  accountId       String
+  destinationId   String?
+  categoryId      String?
+  type            TransactionType
+  status          TransactionStatus   @default(CONFIRMED)
+  description     String
+  amountCents     BigInt
+  transactionDate DateTime
+  competenceDate  DateTime
+  notes           String?
+  recurrenceId    String?
+  purchaseId      String?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  user            User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account         Account             @relation("TransactionAccount", fields: [accountId], references: [id], onDelete: Restrict)
+  destination     Account?            @relation("TransferDestination", fields: [destinationId], references: [id], onDelete: Restrict)
+  category        Category?           @relation(fields: [categoryId], references: [id])
+  recurrence      Recurrence?         @relation(fields: [recurrenceId], references: [id])
+  purchase        CreditCardPurchase? @relation(fields: [purchaseId], references: [id])
+  tags            TransactionTag[]
+  attachments     Attachment[]
+
+  @@index([userId, transactionDate])
+  @@index([accountId, transactionDate])
+  @@index([categoryId])
+}
+
+model TransactionTag {
+  transactionId String
+  tagId         String
+  transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  tag           Tag         @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([transactionId, tagId])
+}
+
+model CreditCard {
+  id         String               @id @default(cuid())
+  userId     String
+  name       String
+  issuer     String
+  brand      String
+  limitCents BigInt
+  closingDay Int
+  dueDay     Int
+  color      String               @default("#ff4d88")
+  createdAt  DateTime             @default(now())
+  updatedAt  DateTime             @updatedAt
+  user       User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purchases  CreditCardPurchase[]
+  invoices   Invoice[]
+
+  @@index([userId])
+}
+
+model CreditCardPurchase {
+  id                String        @id @default(cuid())
+  userId            String
+  cardId            String
+  description       String
+  totalCents        BigInt
+  installmentsCount Int
+  purchaseDate      DateTime
+  createdAt         DateTime      @default(now())
+  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  card              CreditCard    @relation(fields: [cardId], references: [id], onDelete: Restrict)
+  installments      Installment[]
+  transactions      Transaction[]
+
+  @@index([userId, purchaseDate])
+  @@index([cardId])
+}
+
+model Invoice {
+  id           String        @id @default(cuid())
+  userId       String
+  cardId       String
+  year         Int
+  month        Int
+  closingDate  DateTime
+  dueDate      DateTime
+  paidCents    BigInt        @default(0)
+  paidAt       DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  card         CreditCard    @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  installments Installment[]
+
+  @@unique([cardId, year, month])
+  @@index([userId, dueDate])
+}
+
+model Installment {
+  id          String             @id @default(cuid())
+  purchaseId  String
+  invoiceId   String
+  number      Int
+  amountCents BigInt
+  dueDate     DateTime
+  status      TransactionStatus  @default(PENDING)
+  createdAt   DateTime           @default(now())
+  purchase    CreditCardPurchase @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  invoice     Invoice            @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@unique([purchaseId, number])
+  @@index([invoiceId])
+}
+
+model Budget {
+  id         String           @id @default(cuid())
+  userId     String
+  name       String
+  year       Int
+  month      Int
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categories BudgetCategory[]
+
+  @@unique([userId, year, month])
+  @@index([userId, year, month])
+}
+
+model BudgetCategory {
+  id           String   @id @default(cuid())
+  budgetId     String
+  categoryId   String
+  plannedCents BigInt
+  createdAt    DateTime @default(now())
+  budget       Budget   @relation(fields: [budgetId], references: [id], onDelete: Cascade)
+  category     Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([budgetId, categoryId])
+}
+
+model FinancialGoal {
+  id            String             @id @default(cuid())
+  userId        String
+  name          String
+  targetCents   BigInt
+  currentCents  BigInt             @default(0)
+  targetDate    DateTime?
+  description   String?
+  icon          String             @default("target")
+  color         String             @default("#a78bfa")
+  status        GoalStatus         @default(ACTIVE)
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contributions GoalContribution[]
+
+  @@index([userId, status])
+}
+
+model GoalContribution {
+  id          String        @id @default(cuid())
+  goalId      String
+  amountCents BigInt
+  type        String
+  note        String?
+  createdAt   DateTime      @default(now())
+  goal        FinancialGoal @relation(fields: [goalId], references: [id], onDelete: Cascade)
+
+  @@index([goalId, createdAt])
+}
+
+model Recurrence {
+  id            String              @id @default(cuid())
+  userId        String
+  name          String
+  type          TransactionType
+  amountCents   BigInt
+  frequency     RecurrenceFrequency
+  startDate     DateTime
+  endDate       DateTime?
+  accountId     String?
+  categoryId    String?
+  isPaused      Boolean             @default(false)
+  lastProcessed DateTime?
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+  user          User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions  Transaction[]
+
+  @@index([userId, isPaused])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String
+  message   String
+  read      Boolean          @default(false)
+  createdAt DateTime         @default(now())
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read, createdAt])
+}
+
+model Attachment {
+  id            String       @id @default(cuid())
+  userId        String
+  transactionId String?
+  fileName      String
+  fileUrl       String
+  mimeType      String
+  sizeBytes     Int
+  createdAt     DateTime     @default(now())
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transaction   Transaction? @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+}
