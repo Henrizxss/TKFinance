@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDownLeft, ArrowRight, ArrowUpRight, Sparkles, WalletCards } from "lucide-react";
+import { ThemeToggle } from "@/components/finance/theme-toggle";
 
 const highlights = [
   {
@@ -35,7 +36,8 @@ export default function Home() {
             <span className="size-1.5 rounded-full bg-positive" />
             Seu espaço financeiro
           </span>
-          <Link href="/login" className="rounded-xl px-4 py-2.5 text-sm font-medium text-foreground/75 transition-colors hover:bg-white/5 hover:text-foreground">
+          <ThemeToggle />
+          <Link href="/login" className="rounded-xl px-4 py-2.5 text-sm font-medium text-foreground/75 transition-colors hover:bg-[var(--surface-strong)] hover:text-foreground">
             Entrar
           </Link>
         </nav>
@@ -62,7 +64,7 @@ export default function Home() {
               Criar minha conta
               <ArrowRight size={17} className="transition-transform group-hover:translate-x-0.5" />
             </Link>
-            <Link href="/login" className="inline-flex h-12 items-center justify-center rounded-xl border border-white/10 bg-white/[0.035] px-6 font-medium transition-colors hover:bg-white/[0.07]">
+            <Link href="/login" className="inline-flex h-12 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-6 font-medium transition-colors hover:bg-[var(--surface-strong)]">
               Já tenho uma conta
             </Link>
           </div>
@@ -72,13 +74,13 @@ export default function Home() {
         <div className="relative flex min-h-[320px] items-center justify-center lg:min-h-[500px]">
           <div className="absolute right-[8%] top-[12%] size-72 rounded-full bg-primary/[0.12] blur-[90px]" />
           <div className="absolute bottom-[8%] left-[5%] size-52 rounded-full bg-danger/[0.08] blur-[80px]" />
-          <div className="relative w-full max-w-[410px] rounded-[2rem] border border-white/[0.09] bg-white/[0.035] p-6 shadow-[0_32px_100px_rgba(4,5,24,.35)] backdrop-blur-sm sm:p-8">
+          <div className="relative w-full max-w-[410px] rounded-[2rem] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-lg sm:p-8">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-xs font-medium uppercase tracking-[0.18em] text-accent/75">Seu companheiro</p>
                 <p className="mt-2 text-xl font-semibold">Um passo de cada vez.</p>
               </div>
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-accent">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-strong)] text-accent">
                 <Sparkles size={16} />
               </span>
             </div>
@@ -92,7 +94,7 @@ export default function Home() {
                 className="h-auto w-40 sm:w-44"
               />
             </div>
-            <div className="mt-2 border-t border-white/[0.08] pt-5">
+            <div className="mt-2 border-t border-[var(--border)] pt-5">
               <p className="text-sm leading-6 text-foreground/55">
                 O TK está por perto para deixar a organização financeira mais acolhedora.
               </p>
@@ -100,7 +102,7 @@ export default function Home() {
           </div>
           <div className="absolute -bottom-2 left-2 right-2 grid grid-cols-3 gap-3 sm:left-0 sm:right-0">
             {highlights.map(({ icon: Icon, title }) => (
-              <div key={title} className="rounded-xl border border-white/[0.08] bg-background/80 px-3 py-3 text-center shadow-lg backdrop-blur">
+              <div key={title} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-3 text-center shadow-sm">
                 <Icon className="mx-auto mb-2 text-accent" size={17} />
                 <span className="text-[11px] font-medium text-foreground/65 sm:text-xs">{title}</span>
               </div>
