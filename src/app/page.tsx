@@ -71,7 +71,7 @@ export default function Home() {
           <p className="mt-4 text-xs text-foreground/40">Gratuito para começar. Seus dados são privados.</p>
         </div>
 
-        <div className="relative flex min-h-[320px] items-center justify-center lg:min-h-[500px]">
+        <div className="relative flex flex-col items-center justify-center gap-4">
           <div className="absolute right-[8%] top-[12%] size-72 rounded-full bg-primary/[0.12] blur-[90px]" />
           <div className="absolute bottom-[8%] left-[5%] size-52 rounded-full bg-danger/[0.08] blur-[80px]" />
           <div className="relative w-full max-w-[410px] rounded-[2rem] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-lg sm:p-8">
@@ -100,7 +100,7 @@ export default function Home() {
               </p>
             </div>
           </div>
-          <div className="absolute -bottom-2 left-2 right-2 grid grid-cols-3 gap-3 sm:left-0 sm:right-0">
+          <div className="relative grid w-full max-w-[410px] grid-cols-3 gap-3">
             {highlights.map(({ icon: Icon, title }) => (
               <div key={title} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-3 text-center shadow-sm">
                 <Icon className="mx-auto mb-2 text-accent" size={17} />
