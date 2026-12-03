@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import {
   ArrowDownLeft,
   ArrowRight,
@@ -12,6 +13,7 @@ import { Suspense } from "react";
 import { auth } from "@/auth";
 import { CashflowChart, type CashflowPoint } from "@/components/finance/cashflow-chart";
 import { ExpenseBreakdownChart, type CategorySlice } from "@/components/finance/expense-breakdown-chart";
+import { NavigationSubmitButton, SubmitButton } from "@/components/finance/submit-button";
 import { formatCents } from "@/lib/finance/money";
 import { prisma } from "@/lib/prisma";
 import { createAccount, logout } from "./actions";
@@ -42,6 +44,7 @@ export default function DashboardPage({ searchParams }: { searchParams: Dashboar
 }
 
 async function DashboardContent({ searchParams }: { searchParams: DashboardParams }) {
+  await connection();
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
 
@@ -177,12 +180,12 @@ async function DashboardContent({ searchParams }: { searchParams: DashboardParam
               Saldo inicial
               <input name="initialBalance" required inputMode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?" placeholder="0,00" defaultValue="0,00" className={inputClass} />
             </label>
-            <button type="submit" className="finance-primary-action inline-flex h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold sm:col-span-2">
+            <SubmitButton pendingText="Criando conta..." className="finance-primary-action inline-flex h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold sm:col-span-2">
               <Plus size={17} /> Criar conta
-            </button>
+            </SubmitButton>
           </form>
           <form action={logout} className="mt-4 text-center">
-            <button className="text-xs text-[var(--muted)] hover:text-foreground">Sair da conta</button>
+            <SubmitButton pendingText="Saindo..." className="text-xs text-[var(--muted)] hover:text-foreground">Sair da conta</SubmitButton>
           </form>
         </section>
       </main>
@@ -208,7 +211,7 @@ async function DashboardContent({ searchParams }: { searchParams: DashboardParam
                 {periodOptions.map((option) => <option key={option.key} value={option.key}>{option.label}</option>)}
               </select>
             </div>
-            <button type="submit" className="h-10 rounded-xl border border-[var(--border)] px-3 text-xs font-medium transition-colors hover:bg-[var(--surface-strong)]">Aplicar</button>
+            <NavigationSubmitButton pendingText="Atualizando..." className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-[var(--border)] px-3 text-xs font-medium transition-colors hover:bg-[var(--surface-strong)]">Aplicar</NavigationSubmitButton>
           </form>
           <Link href="/transactions?action=new" className="finance-primary-action inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold">
             <Plus size={16} /> Nova transação

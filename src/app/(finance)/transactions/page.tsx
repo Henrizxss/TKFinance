@@ -4,6 +4,7 @@ import { TransactionType } from "@prisma/client";
 import { auth } from "@/auth";
 import { ConfirmDeleteButton } from "@/components/finance/confirm-delete-button";
 import { FinancePageBoundary } from "@/components/finance/page-boundary";
+import { NavigationSubmitButton } from "@/components/finance/submit-button";
 import { TransactionEditForm, TransactionEntryForm } from "@/components/finance/transaction-entry-form";
 import { formatCents } from "@/lib/finance/money";
 import { prisma } from "@/lib/prisma";
@@ -160,7 +161,7 @@ async function TransactionsContent({ searchParams }: { searchParams: Params }) {
           <span className="sr-only">Data final</span>
           <input type="date" name="to" aria-label="Até" defaultValue={params.to} className={inputClass} />
         </label>
-        <button className="h-10 rounded-xl border border-[var(--border)] px-4 text-sm font-medium hover:bg-[var(--surface-strong)]">Filtrar</button>
+        <NavigationSubmitButton pendingText="Filtrando..." className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-[var(--border)] px-4 text-sm font-medium hover:bg-[var(--surface-strong)]">Filtrar</NavigationSubmitButton>
       </form>
 
       <section className="surface-card overflow-hidden">

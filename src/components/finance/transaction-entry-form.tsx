@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Pencil, Plus } from "lucide-react";
 import { createTransaction, updateTransaction } from "@/app/(finance)/dashboard/actions";
+import { SubmitButton } from "./submit-button";
 
 type CategoryOption = { id: string; name: string; type: string };
 type AccountOption = { id: string; name: string };
@@ -66,9 +67,9 @@ export function TransactionEntryForm({
           {availableCategories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
         </select>
       </label>
-      <button type="submit" className="finance-primary-action inline-flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold sm:col-span-2 xl:col-span-4">
+      <SubmitButton pendingText="Salvando transação..." className="finance-primary-action inline-flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold sm:col-span-2 xl:col-span-4">
         <Plus size={16} /> Salvar transação
-      </button>
+      </SubmitButton>
     </form>
   );
 }
@@ -129,9 +130,9 @@ export function TransactionEditForm({
             {availableCategories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
           </select>
         </label>
-        <button type="submit" className="finance-primary-action h-10 rounded-lg px-4 text-sm font-semibold sm:col-span-2 lg:col-span-3">
+        <SubmitButton pendingText="Salvando alterações..." className="finance-primary-action inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold sm:col-span-2 lg:col-span-3">
           Salvar alterações
-        </button>
+        </SubmitButton>
       </form>
     </details>
   );

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { SubmitButton } from "@/components/finance/submit-button";
 import { login } from "./actions";
 
 async function LoginContent({ searchParams }: { searchParams: Promise<{ error?: string; created?: string }> }) {
@@ -25,7 +26,7 @@ async function LoginContent({ searchParams }: { searchParams: Promise<{ error?: 
             Senha
             <input name="password" type="password" autoComplete="current-password" required minLength={8} className="h-12 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 text-base outline-none focus:border-primary sm:text-sm" />
           </label>
-          <button type="submit" className="finance-primary-action h-12 w-full rounded-xl font-semibold">Entrar</button>
+          <SubmitButton pendingText="Entrando..." className="finance-primary-action inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl font-semibold">Entrar</SubmitButton>
           <p className="text-center text-sm text-foreground/60">
             Ainda não possui conta? <Link href="/signup" className="text-accent">Criar conta</Link>
           </p>

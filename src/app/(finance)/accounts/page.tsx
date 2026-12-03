@@ -2,6 +2,7 @@ import { CreditCard, Plus, Wallet } from "lucide-react";
 import { auth } from "@/auth";
 import { ConfirmDeleteButton } from "@/components/finance/confirm-delete-button";
 import { FinancePageBoundary } from "@/components/finance/page-boundary";
+import { SubmitButton } from "@/components/finance/submit-button";
 import { formatCents } from "@/lib/finance/money";
 import { prisma } from "@/lib/prisma";
 import {
@@ -153,7 +154,7 @@ async function AccountsContent({ searchParams }: { searchParams: Params }) {
                       Saldo inicial
                       <input name="initialBalance" required inputMode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?" defaultValue={centsInput(account.initialCents)} className={inputClass} />
                     </label>
-                    <button className="h-9 w-full rounded-lg bg-primary px-3 text-xs font-semibold text-white">Salvar alterações</button>
+                    <SubmitButton pendingText="Salvando..." className="h-9 w-full rounded-lg bg-primary px-3 text-xs font-semibold text-white">Salvar alterações</SubmitButton>
                   </form>
                   {account._count.transactions + account._count.transfersIn === 0 ? (
                     <form action={deleteAccount} className="mt-2">
@@ -168,9 +169,9 @@ async function AccountsContent({ searchParams }: { searchParams: Params }) {
                   ) : (
                     <form action={toggleAccountArchive} className="mt-2">
                       <input type="hidden" name="accountId" value={account.id} />
-                      <button className="h-9 w-full rounded-lg border border-[var(--border)] px-3 text-xs font-medium hover:bg-[var(--surface-strong)]">
+                      <SubmitButton pendingText={account.isArchived ? "Reativando..." : "Arquivando..."} className="h-9 w-full rounded-lg border border-[var(--border)] px-3 text-xs font-medium hover:bg-[var(--surface-strong)]">
                         {account.isArchived ? "Reativar conta" : "Arquivar conta"}
-                      </button>
+                      </SubmitButton>
                     </form>
                   )}
                 </details>
@@ -198,7 +199,7 @@ async function AccountsContent({ searchParams }: { searchParams: Params }) {
             Saldo inicial
             <input name="initialBalance" required inputMode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?" defaultValue="0,00" className={inputClass} />
           </label>
-          <button className="finance-primary-action inline-flex h-11 items-center justify-center gap-2 self-end rounded-xl px-4 text-sm font-semibold"><Plus size={16} /> Salvar conta</button>
+          <SubmitButton pendingText="Salvando conta..." className="finance-primary-action inline-flex h-11 items-center justify-center gap-2 self-end rounded-xl px-4 text-sm font-semibold"><Plus size={16} /> Salvar conta</SubmitButton>
         </form>
       </details>
 
@@ -240,7 +241,7 @@ async function AccountsContent({ searchParams }: { searchParams: Params }) {
                     <label className="space-y-2 text-xs">Dia de fechamento<input name="closingDay" type="number" min="1" max="28" required defaultValue={card.closingDay} className={inputClass} /></label>
                     <label className="space-y-2 text-xs">Dia de vencimento<input name="dueDay" type="number" min="1" max="31" required defaultValue={card.dueDay} className={inputClass} /></label>
                     <label className="space-y-2 text-xs sm:col-span-2">Cor<input name="color" type="color" defaultValue={card.color} className="h-10 w-full rounded-lg border border-[var(--border)] bg-background p-1.5" /></label>
-                    <button className="h-9 rounded-lg bg-primary px-3 text-xs font-semibold text-white sm:col-span-2">Salvar alterações</button>
+                    <SubmitButton pendingText="Salvando..." className="h-9 rounded-lg bg-primary px-3 text-xs font-semibold text-white sm:col-span-2">Salvar alterações</SubmitButton>
                   </form>
                   {card._count.purchases + card._count.invoices === 0 ? (
                     <form action={deleteCreditCard} className="mt-2">
@@ -272,7 +273,7 @@ async function AccountsContent({ searchParams }: { searchParams: Params }) {
           <label className="space-y-2 text-xs">Dia de fechamento<input name="closingDay" type="number" min="1" max="28" required className={inputClass} /></label>
           <label className="space-y-2 text-xs">Dia de vencimento<input name="dueDay" type="number" min="1" max="31" required className={inputClass} /></label>
           <label className="space-y-2 text-xs">Cor identificadora<input name="color" type="color" defaultValue="#e17895" className="h-11 w-full rounded-lg border border-[var(--border)] bg-background p-1.5" /></label>
-          <button className="finance-primary-action inline-flex h-11 items-center justify-center gap-2 self-end rounded-xl px-4 text-sm font-semibold"><Plus size={16} /> Salvar cartão</button>
+          <SubmitButton pendingText="Salvando cartão..." className="finance-primary-action inline-flex h-11 items-center justify-center gap-2 self-end rounded-xl px-4 text-sm font-semibold"><Plus size={16} /> Salvar cartão</SubmitButton>
         </form>
       </details>
     </main>

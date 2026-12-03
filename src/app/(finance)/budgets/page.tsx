@@ -3,6 +3,7 @@ import { ArrowUpRight, CalendarRange, Plus, Target } from "lucide-react";
 import { auth } from "@/auth";
 import { ConfirmDeleteButton } from "@/components/finance/confirm-delete-button";
 import { FinancePageBoundary } from "@/components/finance/page-boundary";
+import { SubmitButton } from "@/components/finance/submit-button";
 import { formatCents } from "@/lib/finance/money";
 import { prisma } from "@/lib/prisma";
 import {
@@ -226,7 +227,7 @@ async function BudgetsContent({ searchParams }: { searchParams: Params }) {
                         Observação
                         <input name="note" maxLength={100} placeholder="Opcional" className={inputClass} />
                       </label>
-                      <button className="h-10 self-end rounded-lg border border-[var(--border)] px-3 text-xs font-medium hover:bg-[var(--surface-strong)]">Adicionar</button>
+                      <SubmitButton pendingText="Adicionando..." className="h-10 self-end rounded-lg border border-[var(--border)] px-3 text-xs font-medium hover:bg-[var(--surface-strong)]">Adicionar</SubmitButton>
                     </form>
                   )}
                   <details className="mt-3 border-t border-[var(--border)] pt-3">
@@ -314,9 +315,9 @@ function BudgetForm({
           </div>
         )}
       </fieldset>
-      <button disabled={categories.length === 0} className="finance-primary-action h-11 rounded-xl px-4 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50">
+      <SubmitButton disabled={categories.length === 0} pendingText={budget ? "Salvando orçamento..." : "Criando orçamento..."} className="finance-primary-action inline-flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50">
         {budget ? "Salvar orçamento" : "Criar orçamento"}
-      </button>
+      </SubmitButton>
     </form>
   );
 }
@@ -370,9 +371,9 @@ function GoalForm({
         Descrição (opcional)
         <textarea name="description" maxLength={250} rows={2} defaultValue={goal?.description ?? ""} placeholder="Por que esta meta é importante para você?" className={`${inputClass} h-auto py-2`} />
       </label>
-      <button className="finance-primary-action h-11 rounded-xl px-4 text-sm font-semibold sm:col-span-2">
+      <SubmitButton pendingText={goal ? "Salvando meta..." : "Criando meta..."} className="finance-primary-action inline-flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold sm:col-span-2">
         {goal ? "Salvar alterações" : "Criar meta"}
-      </button>
+      </SubmitButton>
     </form>
   );
 }

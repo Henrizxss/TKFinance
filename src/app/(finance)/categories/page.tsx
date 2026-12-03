@@ -2,6 +2,7 @@ import { ArrowDownLeft, ArrowUpRight, Plus, Tags } from "lucide-react";
 import { auth } from "@/auth";
 import { ConfirmDeleteButton } from "@/components/finance/confirm-delete-button";
 import { FinancePageBoundary } from "@/components/finance/page-boundary";
+import { SubmitButton } from "@/components/finance/submit-button";
 import { prisma } from "@/lib/prisma";
 import { createCategory, deleteCategory, updateCategory } from "../dashboard/actions";
 
@@ -76,9 +77,9 @@ async function CategoriesContent({ searchParams }: { searchParams: Params }) {
               Cor
               <input name="color" type="color" defaultValue="#7c8cff" className="h-11 w-full cursor-pointer rounded-lg border border-[var(--border)] bg-background p-1.5" />
             </label>
-            <button type="submit" className="finance-primary-action inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold">
+            <SubmitButton pendingText="Criando categoria..." className="finance-primary-action inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold">
               <Plus size={16} /> Criar categoria
-            </button>
+            </SubmitButton>
           </form>
         </section>
       </section>
@@ -124,7 +125,7 @@ function CategoryGroup({ title, icon, items }: { title: string; icon: React.Reac
                       Cor
                       <input name="color" type="color" defaultValue={category.color} className="h-10 w-full cursor-pointer rounded-lg border border-[var(--border)] bg-background p-1.5" />
                     </label>
-                    <button className="h-9 w-full rounded-lg bg-primary px-3 text-xs font-semibold text-white">Salvar alterações</button>
+                    <SubmitButton pendingText="Salvando..." className="h-9 w-full rounded-lg bg-primary px-3 text-xs font-semibold text-white">Salvar alterações</SubmitButton>
                   </form>
                 </details>
                 <form action={deleteCategory} className="shrink-0">

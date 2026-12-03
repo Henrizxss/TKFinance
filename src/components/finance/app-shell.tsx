@@ -20,9 +20,10 @@ import {
   Wallet,
   X,
 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { logout } from "@/app/(finance)/dashboard/actions";
 import { ThemeToggle } from "./theme-toggle";
+import { SubmitButton } from "./submit-button";
 
 const links = [
   { href: "/dashboard", label: "Visão geral", icon: LayoutDashboard },
@@ -46,11 +47,25 @@ export function AppShell({
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [pendingPath, setPendingPath] = useState<string | null>(null);
+  const navigationPending = pendingPath !== null && pendingPath !== pathname;
   const active = links.find((link) => pathname === link.href)?.label ?? "Configurações";
   const shortName = userName.trim().split(/\s+/)[0] || "Minha conta";
 
+  function startNavigation(href: string, event: ReactMouseEvent<HTMLAnchorElement>) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    setPendingPath(pathname === href ? null : href);
+    setMobileMenuOpen(false);
+  }
+
   return (
     <div className="finance-shell min-h-dvh bg-background text-foreground">
+      {navigationPending && (
+        <div className="finance-navigation-progress" role="status" aria-live="polite">
+          <span className="sr-only">Carregando página...</span>
+          <span className="finance-navigation-progress__bar" />
+        </div>
+      )}
       <aside
         className={`fixed inset-y-0 left-0 z-30 hidden border-r border-[var(--border)] bg-[var(--sidebar)] transition-[width] duration-200 lg:flex lg:flex-col ${
           collapsed ? "w-[76px]" : "w-[248px]"
@@ -81,6 +96,7 @@ export function AppShell({
               <Link
                 key={href}
                 href={href}
+                onClick={(event) => startNavigation(href, event)}
                 title={collapsed ? label : undefined}
                 aria-current={isActive ? "page" : undefined}
                 className={`flex h-11 items-center gap-3 rounded-xl px-3 text-[13px] transition-colors ${
@@ -98,6 +114,7 @@ export function AppShell({
         <div className={`border-t border-[var(--border)] py-4 ${collapsed ? "px-3" : "px-3"}`}>
           <Link
             href="/settings"
+            onClick={(event) => startNavigation("/settings", event)}
             title={collapsed ? "Configurações" : undefined}
             className={`flex h-11 items-center gap-3 rounded-xl px-3 text-[13px] transition-colors ${
               pathname === "/settings" ? "bg-primary/10 font-medium text-primary" : "text-[var(--muted)] hover:bg-black/[0.04] hover:text-foreground dark:hover:bg-white/[0.045]"
@@ -107,10 +124,13 @@ export function AppShell({
             {!collapsed && "Configurações"}
           </Link>
           <form action={logout} className="mt-1">
-            <button title={collapsed ? "Sair" : undefined} className={`flex h-11 w-full items-center gap-3 rounded-xl px-3 text-[13px] text-[var(--muted)] transition-colors hover:bg-danger/8 hover:text-danger ${collapsed ? "justify-center px-0" : ""}`}>
+            <SubmitButton
+              pendingText="Saindo..."
+              className={`flex h-11 w-full items-center gap-3 rounded-xl px-3 text-[13px] text-[var(--muted)] transition-colors hover:bg-danger/8 hover:text-danger ${collapsed ? "justify-center px-0" : ""}`}
+            >
               <LogOut size={18} strokeWidth={1.8} />
               {!collapsed && "Sair"}
-            </button>
+            </SubmitButton>
           </form>
         </div>
         {!collapsed && (
@@ -187,12 +207,12 @@ export function AppShell({
                 {links.map(({ href, label, icon: Icon }) => {
                   const isActive = pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`));
                   return (
-                    <Link key={href} href={href} onClick={() => setMobileMenuOpen(false)} className={`flex h-12 items-center gap-3 rounded-xl px-3 text-sm ${isActive ? "bg-primary/10 font-medium text-primary" : "text-[var(--muted)] hover:bg-black/5 dark:hover:bg-white/5"}`}>
+                    <Link key={href} href={href} onClick={(event) => startNavigation(href, event)} className={`flex h-12 items-center gap-3 rounded-xl px-3 text-sm ${isActive ? "bg-primary/10 font-medium text-primary" : "text-[var(--muted)] hover:bg-black/5 dark:hover:bg-white/5"}`}>
                       <Icon size={19} />{label}
                     </Link>
                   );
                 })}
-                <Link href="/settings" onClick={() => setMobileMenuOpen(false)} className="flex h-12 items-center gap-3 rounded-xl px-3 text-sm text-[var(--muted)] hover:bg-black/5 dark:hover:bg-white/5"><Settings2 size={19} />Configurações</Link>
+                <Link href="/settings" onClick={(event) => startNavigation("/settings", event)} className="flex h-12 items-center gap-3 rounded-xl px-3 text-sm text-[var(--muted)] hover:bg-black/5 dark:hover:bg-white/5"><Settings2 size={19} />Configurações</Link>
               </nav>
               <div className="flex items-center gap-3 border-t border-[var(--border)] py-4">
                 <Image src="/mascote-capuz.png" alt="" width={40} height={40} className="size-10 rounded-xl object-cover" />
@@ -201,7 +221,11 @@ export function AppShell({
                   <p className="truncate text-xs text-[var(--muted)]">{userEmail}</p>
                 </div>
               </div>
-              <form action={logout}><button className="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm text-[var(--muted)]"><LogOut size={18} />Sair</button></form>
+              <form action={logout}>
+                <SubmitButton pendingText="Saindo..." className="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm text-[var(--muted)]">
+                  <LogOut size={18} />Sair
+                </SubmitButton>
+              </form>
             </motion.aside>
           </>
         )}

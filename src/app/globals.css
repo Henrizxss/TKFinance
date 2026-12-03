@@ -107,6 +107,25 @@ textarea {
   background-attachment: fixed;
 }
 
+.finance-navigation-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 3px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--primary) 16%, transparent);
+  pointer-events: none;
+}
+
+.finance-navigation-progress__bar {
+  display: block;
+  width: 38%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  animation: finance-navigation-progress 1.15s ease-in-out infinite;
+}
+
 .finance-gradient {
   background:
     linear-gradient(
@@ -158,6 +177,10 @@ textarea {
   transform: translateY(-2px);
 }
 
+.finance-shell details[open] > :not(summary) {
+  animation: finance-disclosure-enter 180ms ease-out both;
+}
+
 @keyframes finance-surface-enter {
   from {
     opacity: 0;
@@ -166,6 +189,26 @@ textarea {
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes finance-disclosure-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes finance-navigation-progress {
+  from {
+    transform: translateX(-105%);
+  }
+  to {
+    transform: translateX(270%);
   }
 }
 
@@ -192,5 +235,10 @@ textarea {
   .surface-card:hover,
   .finance-primary-action:hover {
     transform: none;
+  }
+
+  .finance-navigation-progress__bar {
+    width: 100%;
+    animation: none;
   }
 }

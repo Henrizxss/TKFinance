@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { SubmitButton } from "@/components/finance/submit-button";
 import { signup } from "./actions";
 
 export default function SignupPage() {
@@ -31,7 +32,7 @@ export default function SignupPage() {
             Senha
             <input name="password" type="password" autoComplete="new-password" required minLength={8} maxLength={72} className="h-12 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 text-base outline-none focus:border-primary sm:text-sm" />
           </label>
-          <button type="submit" className="h-12 w-full rounded-xl bg-primary font-semibold text-[#090b1d] transition-transform active:scale-[0.99]">Criar conta</button>
+          <SubmitButton pendingText="Criando sua conta..." className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-[#090b1d] transition-transform active:scale-[0.99]">Criar conta</SubmitButton>
           <p className="text-center text-sm text-foreground/60">
             Já possui conta? <Link href="/login" className="text-accent">Entrar</Link>
           </p>
